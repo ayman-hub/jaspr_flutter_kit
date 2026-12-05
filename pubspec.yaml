@@ -1,6 +1,6 @@
 name: jaspr_flutter_kit
 description: Flutter-inspired UI widgets, layout primitives, GetX state & localization, forms, dialogs, snackbars, scroll reveal, and Dio helper for Jaspr web apps.
-version: 0.2.0
+version: 0.2.1
 repository: https://github.com/ayman-hub/jaspr_flutter_kit
 
 environment:

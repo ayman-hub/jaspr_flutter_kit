@@ -47,6 +47,13 @@ class ResponsiveFlex extends StatelessComponent {
           css('.fk-resp-flex').styles(
             flexDirection: .column,
           ),
+          css('.fk-resp-flex > *').styles(
+            raw: {
+              'flex': '0 0 auto !important',
+              'width': '100% !important',
+              'min-width': '0 !important',
+            },
+          ),
           css('.fk-resp-flex-rev').styles(
             flexDirection: .columnReverse,
           ),

@@ -1,3 +1,7 @@
+## 0.2.1
+
+- Fixed `ResponsiveFlex` mobile layout (`<= 767px`) so `Expanded` children reset `flex-basis: auto` and `width: 100%` instead of collapsing vertically when stacked as a `Column`.
+
 ## 0.2.0
 
 - Added `Wrap`, `SingleChildScrollView`, `Divider`, `ImageView`, and `BoxFit`.
