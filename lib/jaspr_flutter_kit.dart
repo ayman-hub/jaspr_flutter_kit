@@ -3,24 +3,37 @@ library;
 export 'package:jaspr/jaspr.dart' hide Text;
 export 'package:jaspr/dom.dart'
     show
+        AlignItems,
         Border,
         BorderRadius,
         BorderSide,
         BorderStyle,
         BoxShadow,
+        BoxSizing,
         Color,
         Colors,
         Cursor,
         Curve,
+        Display,
+        Flex,
         FontWeight,
+        Gap,
+        ImageStyle,
         InputType,
+        JustifyContent,
+        Overflow,
+        PointerEvents,
+        Position,
         Radius,
         Styles,
         TextAlign,
+        TextOverflow,
         Transform,
         Transition,
         Unit,
-        UnitExt;
+        UnitExt,
+        WhiteSpace,
+        ZIndex;
 
 export 'src/animations.dart';
 export 'src/checkbox.dart';

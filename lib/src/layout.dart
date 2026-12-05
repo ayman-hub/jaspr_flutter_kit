@@ -281,6 +281,7 @@ class Expanded extends StatelessComponent {
       styles: dom.Styles(
         flex: dom.Flex(grow: flex.toDouble(), shrink: 1, basis: 0.px),
         minWidth: 0.px,
+        minHeight: 0.px,
       ),
       [child],
     );
@@ -377,6 +378,7 @@ class Text extends StatelessComponent {
   final dom.Color? color;
   final dom.TextAlign? textAlign;
   final dom.Unit? lineHeight;
+  final int? maxLines;
   final String? classes;
   final dom.Styles? extraStyles;
 
@@ -387,6 +389,7 @@ class Text extends StatelessComponent {
     this.color,
     this.textAlign,
     this.lineHeight,
+    this.maxLines,
     this.classes,
     this.extraStyles,
     super.key,
@@ -394,6 +397,15 @@ class Text extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final clampRaw = maxLines != null
+        ? <String, String>{
+            'display': '-webkit-box',
+            '-webkit-line-clamp': '$maxLines',
+            '-webkit-box-orient': 'vertical',
+            'overflow': 'hidden',
+          }
+        : null;
+
     final base = dom.Styles(
       margin: .zero,
       fontSize: fontSize,
@@ -401,6 +413,7 @@ class Text extends StatelessComponent {
       color: color,
       textAlign: textAlign,
       lineHeight: lineHeight,
+      raw: clampRaw,
     );
 
     return dom.p(
@@ -537,6 +550,8 @@ class Positioned extends StatelessComponent {
   final dom.Unit? width;
   final dom.Unit? height;
   final int? zIndex;
+  final bool ignorePointer;
+  final dom.Styles? extraStyles;
   final Component child;
 
   const Positioned({
@@ -547,6 +562,8 @@ class Positioned extends StatelessComponent {
     this.width,
     this.height,
     this.zIndex,
+    this.ignorePointer = false,
+    this.extraStyles,
     required this.child,
     super.key,
   });
@@ -554,6 +571,8 @@ class Positioned extends StatelessComponent {
   /// Fills the entire [Stack] bounds (`top: 0, right: 0, bottom: 0, left: 0`).
   const Positioned.fill({
     this.zIndex,
+    this.ignorePointer = false,
+    this.extraStyles,
     required this.child,
     super.key,
   })  : top = dom.Unit.zero,
@@ -565,19 +584,192 @@ class Positioned extends StatelessComponent {
 
   @override
   Component build(BuildContext context) {
+    final base = dom.Styles(
+      position: dom.Position.absolute(
+        top: top,
+        right: right,
+        bottom: bottom,
+        left: left,
+      ),
+      width: width,
+      height: height,
+      zIndex: zIndex != null ? dom.ZIndex(zIndex!) : null,
+      pointerEvents: ignorePointer ? .none : null,
+    );
+    return dom.div(
+      styles: extraStyles != null ? base.combine(extraStyles!) : base,
+      [child],
+    );
+  }
+}
+
+/// Scroll/layout axis matching Flutter's `Axis`.
+enum Axis { vertical, horizontal }
+
+/// How an image should be inscribed into its box, matching Flutter's `BoxFit`.
+enum BoxFit {
+  cover('cover'),
+  contain('contain'),
+  fill('fill'),
+  none('none'),
+  scaleDown('scale-down');
+
+  final String cssValue;
+  const BoxFit(this.cssValue);
+}
+
+/// Displays its [children] in multiple horizontal or vertical runs, like Flutter's `Wrap`.
+class Wrap extends StatelessComponent {
+  final dom.Unit spacing;
+  final dom.Unit runSpacing;
+  final MainAxisAlignment alignment;
+  final CrossAxisAlignment crossAxisAlignment;
+  final List<Component> children;
+
+  const Wrap({
+    this.spacing = const dom.Unit.pixels(8),
+    this.runSpacing = const dom.Unit.pixels(8),
+    this.alignment = MainAxisAlignment.start,
+    this.crossAxisAlignment = CrossAxisAlignment.center,
+    required this.children,
+    super.key,
+  });
+
+  @override
+  Component build(BuildContext context) {
     return dom.div(
       styles: dom.Styles(
-        position: dom.Position.absolute(
-          top: top,
-          right: right,
-          bottom: bottom,
-          left: left,
-        ),
-        width: width,
-        height: height,
-        zIndex: zIndex != null ? dom.ZIndex(zIndex!) : null,
+        display: .flex,
+        flexWrap: .wrap,
+        justifyContent: alignment.cssValue,
+        alignItems: crossAxisAlignment.cssValue,
+        raw: {'column-gap': spacing.value, 'row-gap': runSpacing.value},
       ),
+      children,
+    );
+  }
+}
+
+/// A scrollable container for a single child, similar to Flutter's `SingleChildScrollView`.
+class SingleChildScrollView extends StatelessComponent {
+  final Axis scrollDirection;
+  final EdgeInsets? padding;
+  final bool hideScrollbar;
+  final String? id;
+  final String? classes;
+  final dom.Styles? extraStyles;
+  final Component child;
+
+  const SingleChildScrollView({
+    this.scrollDirection = Axis.vertical,
+    this.padding,
+    this.hideScrollbar = false,
+    this.id,
+    this.classes,
+    this.extraStyles,
+    required this.child,
+    super.key,
+  });
+
+  @override
+  Component build(BuildContext context) {
+    final isHorizontal = scrollDirection == Axis.horizontal;
+    final base = dom.Styles(
+      padding: padding,
+      boxSizing: .borderBox,
+      raw: {
+        'overflow-x': isHorizontal ? 'auto' : 'hidden',
+        'overflow-y': isHorizontal ? 'hidden' : 'auto',
+        'scroll-behavior': 'smooth',
+        if (hideScrollbar) 'scrollbar-width': 'none',
+      },
+    );
+    final cls = [
+      if (classes != null && classes!.isNotEmpty) classes!,
+      if (hideScrollbar) 'no-scrollbar',
+    ].join(' ');
+
+    return dom.div(
+      id: id,
+      classes: cls.isEmpty ? null : cls,
+      styles: extraStyles != null ? base.combine(extraStyles!) : base,
       [child],
+    );
+  }
+}
+
+/// A thin horizontal line separator, matching Flutter's `Divider`.
+class Divider extends StatelessComponent {
+  final dom.Unit height;
+  final dom.Color color;
+  final EdgeInsets? margin;
+
+  const Divider({
+    this.height = const dom.Unit.pixels(1),
+    this.color = const dom.Color('#E5E7EB'),
+    this.margin,
+    super.key,
+  });
+
+  @override
+  Component build(BuildContext context) {
+    return dom.div(
+      styles: dom.Styles(
+        width: 100.percent,
+        height: height,
+        backgroundColor: color,
+        margin: margin,
+        flex: const dom.Flex(shrink: 0),
+      ),
+      const [],
+    );
+  }
+}
+
+/// Flutter-like network image component (`Image.network` equivalent).
+class ImageView extends StatelessComponent {
+  final String src;
+  final String alt;
+  final dom.Unit? width;
+  final dom.Unit? height;
+  final BoxFit fit;
+  final dom.BorderRadius? borderRadius;
+  final bool ignorePointer;
+  final double? opacity;
+  final String? classes;
+  final dom.Styles? extraStyles;
+
+  const ImageView(
+    this.src, {
+    this.alt = '',
+    this.width,
+    this.height,
+    this.fit = BoxFit.cover,
+    this.borderRadius,
+    this.ignorePointer = false,
+    this.opacity,
+    this.classes,
+    this.extraStyles,
+    super.key,
+  });
+
+  @override
+  Component build(BuildContext context) {
+    final base = dom.Styles(
+      display: .block,
+      width: width ?? 100.percent,
+      height: height ?? 100.percent,
+      radius: borderRadius,
+      opacity: opacity,
+      pointerEvents: ignorePointer ? .none : null,
+      raw: {'object-fit': fit.cssValue},
+    );
+
+    return dom.img(
+      src: src,
+      alt: alt,
+      classes: classes,
+      styles: extraStyles != null ? base.combine(extraStyles!) : base,
     );
   }
 }

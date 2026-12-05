@@ -54,14 +54,21 @@ class ResponsiveFlex extends StatelessComponent {
       ];
 }
 
-/// CSS-driven responsive grid (1 column on mobile, 2 on tablet, 3 on desktop by default).
+/// CSS-driven responsive grid (1 column on mobile, 2 on tablet, 3 on desktop by default,
+/// or custom counts via CSS variables).
 class ResponsiveGrid extends StatelessComponent {
   final List<Component> children;
   final dom.Unit gap;
+  final int mobileColumns;
+  final int tabletColumns;
+  final int desktopColumns;
 
   const ResponsiveGrid({
     required this.children,
     this.gap = const dom.Unit.pixels(16),
+    this.mobileColumns = 1,
+    this.tabletColumns = 2,
+    this.desktopColumns = 3,
     super.key,
   });
 
@@ -69,7 +76,14 @@ class ResponsiveGrid extends StatelessComponent {
   Component build(BuildContext context) {
     return dom.div(
       classes: 'fk-resp-grid',
-      styles: dom.Styles(gap: dom.Gap.all(gap)),
+      styles: dom.Styles(
+        gap: dom.Gap.all(gap),
+        raw: {
+          '--fk-cols-desktop': '$desktopColumns',
+          '--fk-cols-tablet': '$tabletColumns',
+          '--fk-cols-mobile': '$mobileColumns',
+        },
+      ),
       children,
     );
   }
@@ -79,16 +93,25 @@ class ResponsiveGrid extends StatelessComponent {
         css('.fk-resp-grid').styles(
           display: .grid,
           width: 100.percent,
-          raw: {'grid-template-columns': 'repeat(3, minmax(0, 1fr))'},
+          raw: {
+            'grid-template-columns':
+                'repeat(var(--fk-cols-desktop, 3), minmax(0, 1fr))',
+          },
         ),
         css.media(dom.MediaQuery.screen(maxWidth: 1023.px), [
           css('.fk-resp-grid').styles(
-            raw: {'grid-template-columns': 'repeat(2, minmax(0, 1fr))'},
+            raw: {
+              'grid-template-columns':
+                  'repeat(var(--fk-cols-tablet, 2), minmax(0, 1fr))',
+            },
           ),
         ]),
         css.media(dom.MediaQuery.screen(maxWidth: 640.px), [
           css('.fk-resp-grid').styles(
-            raw: {'grid-template-columns': 'minmax(0, 1fr)'},
+            raw: {
+              'grid-template-columns':
+                  'repeat(var(--fk-cols-mobile, 1), minmax(0, 1fr))',
+            },
           ),
         ]),
       ];

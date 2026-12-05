@@ -1,3 +1,10 @@
+## 0.2.0
+
+- Added `Wrap`, `SingleChildScrollView`, `Divider`, `ImageView`, and `BoxFit`.
+- Added `maxLines` ellipsis support to `Text` and `minHeight: 0` to `Expanded`.
+- Added `ignorePointer` and `extraStyles` support to `Positioned`.
+- Added custom column counts (`mobileColumns`, `tabletColumns`, `desktopColumns`) to `ResponsiveGrid`.
+
 ## 0.1.0
 
 - Initial release extracted from `frontend-bootcamp`.
